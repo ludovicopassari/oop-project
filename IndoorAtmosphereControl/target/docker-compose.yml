@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  mariadb:
+    image: mariadb
+    container_name: mariadb-container
+    restart: always
+    ports:
+      - "5050:5050"
+    environment:
+      MARIADB_ROOT_PASSWORD: root
+      MARIADB_DATABASE: indoor_atmosphere_control
+      MARIADB_USER: user
+      MARIADB_PASSWORD: passwd
+    networks:
+      - my-network
+    volumes:
+      - mariadb_appdata:/var/lib/mysql
+
+  javaspringapp:
+    build:
+      context: .
+      dockerfile: Dockerfile  # Assicurati che il Dockerfile sia configurato per la tua applicazione Spring Boot
+    container_name: javaspring-container2
+    restart: always
+    ports:
+      - "8081:8080"
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mariadb://mariadb:5050/indoor_atmosphere_control  # Modifica con il nome del database desiderato
+      - SPRING_DATASOURCE_USERNAME=root  # Modifica se necessario
+      - SPRING_DATASOURCE_PASSWORD=my-secret-pw  # Modifica la password di MariaDB se necessario
+    depends_on:
+      - mariadb
+    networks:
+      - my-network
+
+networks:
+  my-network:
+    driver: bridge
+volumes:
+  mariadb_appdata:
